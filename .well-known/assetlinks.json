@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.ludo.p2p",
+      "sha256_cert_fingerprints": ["F9:37:7B:4E:3E:53:FD:BA:19:4E:83:A7:12:0A:B4:51:F2:67:0C:32:7D:88:6A:E4:78:0F:F4:06:19:4B:EF:BF"]
+    }
+  }
+]
