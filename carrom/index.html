@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a game of Carrom</title>
+<meta name="description" content="Carrom for two friends, phone to phone. No account to make.">
+<meta property="og:title" content="Join my game of Carrom">
+<meta property="og:description" content="For two friends, phone to phone. No account to make.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ankit705yadav.github.io/carrom/">
+<meta property="og:image" content="https://ankit705yadav.github.io/carrom/icon.png">
+<meta name="theme-color" content="#0F3A40">
+<meta name="referrer" content="no-referrer">
+<!-- Nothing from anywhere else, except that GitHub may be asked for the newest version. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --table: #0F3A40; --deep: #0A2A2F; --plum: #3A1C2A; --birch: #EBD6A8; --marigold: #F2A922; --ink: #28121C; --quiet: #9DBDBC; --ivory: #F7F0E0 }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(circle at 46% 40%, #184A51, var(--table) 55%, var(--deep)) fixed; color: var(--ivory); font: 17px/1.5 system-ui, sans-serif }
+  main { width: 100%; max-width: 440px }
+  .board { background: var(--birch); color: var(--ink); border-radius: 8px; padding: 9px; box-shadow: 0 10px 24px #12060999 }
+  .line { border: 2px solid var(--plum); border-radius: 4px; padding: 26px 20px 24px; text-align: center }
+  img { width: 88px; height: 88px; display: block; margin: 0 auto 12px }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px }
+  p { margin: 0 0 18px }
+  a.button, button { display: block; width: 100%; min-height: 56px; margin: 12px 0 0; padding: 14px 16px; border: 0; border-radius: 7px; font: 700 19px/1.4 system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; background: var(--plum); color: var(--ivory) }
+  a.first { background: var(--marigold); color: var(--ink) }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px }
+  .more { color: var(--quiet); font-size: 15px; margin: 20px 6px 0 }
+  .more a { color: var(--ivory) }
+  [hidden] { display: none !important }
+</style>
+</head>
+<body>
+<main>
+  <div class="board"><div class="line">
+    <img src="icon.png" alt="" width="88" height="88">
+    <h1 id="title">Carrom</h1>
+    <p id="text">For two friends, each on their own Android phone, with no account and no server.</p>
+    <a id="open" class="button first" hidden>Open the game</a>
+    <a id="get" class="button" href="https://github.com/ankit705yadav/carrom/releases/latest">Get Carrom</a>
+    <button id="copy" type="button" hidden>Copy the invite</button>
+  </div></div>
+  <p class="more" id="help" hidden>Not on this phone yet? Get Carrom and install it, then come back to this page and tap Open the game. The game has to be waiting: your friend keeps it open until you are in.</p>
+  <p class="more">The invite stays in your browser. This page does not send it anywhere, and counts nobody. <a href="https://github.com/ankit705yadav/carrom">How it works</a></p>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const show = () => {
+    // What comes after the # is never sent to a server.
+    const found = location.hash.toLowerCase().match(/endpoint[a-z2-7]{40,}/);
+    const android = /android/i.test(navigator.userAgent);
+    const missing = location.search === '?missing';
+    for (const id of ['open', 'copy', 'help']) $(id).hidden = !found;
+    if (!found) {
+      if (location.hash.length > 1) {
+        $('title').textContent = 'This invite is not whole';
+        $('text').textContent = 'Part of the link is missing. Ask your friend to send it again.';
+      }
+      return;
+    }
+    const link = 'https://ankit705yadav.github.io/carrom/#' + found[0];
+    const back = 'https://ankit705yadav.github.io/carrom/?missing#' + found[0];
+    $('title').textContent = missing ? 'Get Carrom first' : 'You are invited';
+    $('text').textContent = missing ? 'It is not on this phone yet. Install it, then come back and open the game.'
+      : android ? 'A friend is waiting for you at the board.' : 'Carrom is played on Android phones. Open this link on yours.';
+    $('open').hidden = !android;
+    $('open').href = 'intent://join/' + found[0] + '#Intent;scheme=carrom;package=app.carrom.p2p;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+    $('copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(link);
+        $('copy').textContent = 'Copied. In Carrom, tap Join game, then Paste invite';
+      } catch {
+        $('copy').textContent = 'Press and hold the address above to copy it';
+      }
+    };
+  };
+  show();
+  addEventListener('hashchange', show);
+  // Straight to the file if GitHub says where it is. Otherwise the button leads to the page with the releases.
+  fetch('https://api.github.com/repos/ankit705yadav/carrom/releases/latest').then(r => r.json()).then(r => {
+    const files = r.assets.filter(a => a.name.endsWith('.apk') && a.browser_download_url.startsWith('https://github.com/ankit705yadav/carrom/'));
+    if (files.length === 1) {
+      $('get').href = files[0].browser_download_url;
+      $('get').textContent = 'Get Carrom ' + r.tag_name.replace('v', '') + ' (' + Math.round(files[0].size / 1e6) + ' MB)';
+    }
+  }).catch(() => {});
+</script>
+</body>
+</html>
